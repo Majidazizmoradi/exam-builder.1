@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ساخت برگه آزمون حضوری</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/samim-font@v4.0.5/dist/font-face.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@v5.0.1/dist/font-face.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>
+:root{--pri:#1e3a8a;--bg:#f3f5f9;--card:#fff;--tx:#1b2433;--mut:#6b7686;--bd:#dde2ea;--in:#fff;--ok:#16a34a;--er:#dc2626;--wn:#d97706}
+[data-theme=dark]{--bg:#0f141c;--card:#18202b;--tx:#e6ebf2;--mut:#93a0b3;--bd:#2c3746;--in:#111823}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;font-size:14px}
+button,input,select,textarea{font-family:inherit;font-size:14px;color:var(--tx)}
+header.top{display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+header.top h1{font-size:17px;margin:0;flex:1;display:flex;gap:8px;align-items:center;color:var(--pri)}
+[data-theme=dark] header.top h1{color:#9db4ff}
+.tabs{display:flex;gap:4px;padding:12px 20px 0;max-width:1200px;margin:auto;overflow-x:auto}
+.tab{border:0;background:none;padding:10px 18px;border-radius:10px 10px 0 0;cursor:pointer;display:flex;gap:6px;align-items:center;color:var(--mut);font-weight:600;white-space:nowrap}
+.tab.on{background:var(--card);color:var(--pri);box-shadow:0 -2px 0 var(--pri) inset}
+[data-theme=dark] .tab.on{color:#9db4ff}
+main{max-width:1200px;margin:auto;padding:0 20px 60px}
+.pane{display:none;background:var(--card);border:1px solid var(--bd);border-radius:0 0 14px 14px;padding:20px}
+.pane.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.f{display:flex;flex-direction:column;gap:5px}.f.w{grid-column:1/-1}
+label,.lb{font-size:12.5px;color:var(--mut);font-weight:600}
+input[type=text],input[type=number],select,textarea{background:var(--in);border:1px solid var(--bd);border-radius:9px;padding:9px 11px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
+textarea{resize:vertical;min-height:70px}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:9px;padding:8px 13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.btn:hover{border-color:var(--pri)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.big{padding:13px 26px;font-size:16px;border-radius:12px}
+.btn.d{color:var(--er)}.btn.s{padding:5px 8px}
+.btn.armed{background:var(--er);color:#fff;border-color:var(--er)}
+.btn svg,.tab svg{width:17px;height:17px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+h3{margin:0 0 12px;font-size:15px}
+.box{border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.logo-pv{width:56px;height:56px;border:1px dashed var(--bd);border-radius:10px;object-fit:contain;background:var(--in)}
+.dp{position:relative}
+.dp-pop{position:absolute;z-index:30;top:100%;inset-inline-start:0;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;width:265px;box-shadow:0 10px 30px #0003;display:none}
+.dp-pop.on{display:block}
+.dp-h{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.dp-h select{padding:4px}.dp-h input{width:70px;padding:4px}
+.dp-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dp-g b{font-size:11px;color:var(--mut);padding:3px}
+.dp-g button{border:0;background:none;border-radius:7px;padding:6px 0;cursor:pointer}
+.dp-g button:hover{background:var(--bg)}.dp-g button.sel{background:var(--pri);color:#fff}.dp-g button.today{outline:1px solid var(--pri)}
+.qc.draft{border:2px solid var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+/* questions */
+.qc{border:1px solid var(--bd);border-radius:12px;margin-bottom:12px;background:var(--card);overflow:hidden}
+.qc.drag{opacity:.4}.qc.over-t{box-shadow:0 -3px 0 var(--pri)}.qc.over-b{box-shadow:0 3px 0 var(--pri)}
+.qh{display:flex;gap:8px;align-items:center;padding:8px 12px;background:color-mix(in srgb,var(--pri) 7%,var(--card));flex-wrap:wrap}
+.qh select{width:auto}.qh input[type=number]{width:75px}
+.qh .hd{cursor:grab;color:var(--mut);display:flex}
+.qn{background:var(--pri);color:#fff;border-radius:8px;min-width:28px;text-align:center;padding:2px 8px;font-weight:700}
+.qb{padding:12px;display:grid;gap:10px}
+.sec .qh{background:color-mix(in srgb,var(--wn) 16%,var(--card))}
+.opt{display:flex;gap:8px;align-items:center}
+.empty{text-align:center;padding:40px;color:var(--mut);border:2px dashed var(--bd);border-radius:14px}
+.empty svg{width:42px;height:42px}
+.warn{padding:10px 14px;border-radius:10px;margin-bottom:12px;font-weight:600}
+.warn.ok{background:#16a34a22;color:var(--ok)}.warn.bad{background:#d9770622;color:var(--wn)}
+.qimg{max-height:90px;border-radius:8px;border:1px solid var(--bd)}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.mt{grid-template-columns:1fr}}
+/* preview layout */
+.pv{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+@media(max-width:950px){.pv{grid-template-columns:1fr}}
+.opts{max-height:78vh;overflow:auto;padding-inline-end:4px}
+.chk{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--tx)}
+.pvbox{background:#8b94a3;border-radius:12px;padding:16px;overflow:auto;max-height:82vh;min-height:300px}
+#pvRoot,.mroot{display:flex;flex-direction:column;align-items:center;gap:14px}
+.modal{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
+.modal.on{display:flex}
+.mbox{background:var(--card);border-radius:14px;width:min(1000px,100%);max-height:94vh;display:flex;flex-direction:column}
+.mbox>.row{padding:12px 16px;border-bottom:1px solid var(--bd)}
+.mbody{overflow:auto;padding:16px;background:#8b94a3;flex:1}
+#toasts{position:fixed;bottom:18px;inset-inline-start:18px;display:grid;gap:8px;z-index:99}
+.toast{background:#222;color:#fff;padding:10px 16px;border-radius:10px;border-inline-start:4px solid var(--ok);box-shadow:0 6px 20px #0004}
+.toast.er{border-color:var(--er)}
+/* ===== sheet ===== */
+.page{background:#fff;color:#000;direction:rtl;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;box-shadow:0 2px 12px #0005;line-height:1.7}
+.pcols{flex:1;min-height:0;display:flex;gap:5mm}
+.pcol{flex:1;min-width:0;height:100%;overflow:hidden}
+.pcols.two .pcol+.pcol{border-inline-start:1px dashed #999;padding-inline-start:4mm}
+.pft{display:flex;justify-content:space-between;border-top:1px solid #000;padding-top:2mm;margin-top:3mm;font-size:.85em}
+.pft span{flex:1;text-align:center}.pft span:first-child{text-align:start}.pft span:last-child{text-align:end}
+.q{margin-bottom:var(--gap)}
+.q .qt{display:flex;gap:6px;align-items:flex-start}
+.q .qt .no{font-weight:700;white-space:nowrap}.q .qt .tx{flex:1}
+.q .pt{white-space:nowrap;font-size:.85em}
+.qtab{width:100%;border-collapse:collapse;table-layout:fixed}.qtab td{border:1px solid #000;vertical-align:top;padding:3px 5px}.qtab td.cn{width:11mm;text-align:center;font-weight:700;white-space:nowrap}.qtab td.cp{width:22mm;text-align:center;font-size:.85em}
+.q img{max-width:100%;max-height:60mm;display:block;margin:4px auto}
+.opg{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin:3px 1.6em 0}.opg.one{grid-template-columns:1fr}
+.blank{display:inline-block;min-width:22mm;border-bottom:1px solid #000;height:1em;vertical-align:baseline}
+.ln{border-bottom:1px dotted #555;height:8mm}
+.sech{font-weight:700;background:#e9e9e9;border:1px solid #999;padding:1mm 3mm;margin:2mm 0 var(--gap);border-radius:2mm}
+.mtab{width:100%;border-collapse:collapse;margin-top:3px}.mtab td{padding:1px 4px;vertical-align:top;width:50%}
+.mtab td:first-child{border-inline-end:1px dashed #999}
+.hd{margin-bottom:4mm}
+.hd-top{display:flex;align-items:center;gap:4mm;text-align:center}
+.hd-top img{max-height:22mm;max-width:28mm;object-fit:contain}
+.hd-top .c{flex:1}.hd .school{font-weight:700;font-size:1.1em}.hd .etitle{font-weight:700;font-size:1.35em}
+.hd .meta{font-size:.82em;text-align:start;white-space:nowrap}
+.stu{display:grid;grid-template-columns:repeat(3,1fr);gap:2mm 4mm;margin-top:3mm}
+.stu.boxed{border:1.2px solid #000;padding:2mm;border-radius:2mm}
+.stu.boxed>div{border:1px solid #888;padding:1mm 2mm;border-radius:1mm;min-height:8mm}
+.stu.dots>div{display:flex;gap:2mm}.stu.dots>div:after{content:"";flex:1;border-bottom:1px dotted #000;order:2}
+.rules{border:1px solid #888;border-radius:2mm;padding:1.5mm 3mm;margin-top:3mm;font-size:.88em}
+.bub{display:inline-flex;width:6.5mm;height:6.5mm;border:1px solid #000;border-radius:50%;align-items:center;justify-content:center;font-size:.8em;margin-inline-start:2mm}
+.atitle{text-align:center;font-weight:700;font-size:1.3em;margin-bottom:3mm}
+.arow{display:flex;align-items:center;border-bottom:1px solid #ccc;padding:1mm 0;margin-bottom:1mm}
+.arow b{min-width:9mm}
+.lib-i{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.lib-i.cur{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,var(--card))}
+.lib-i .nm{flex:1;min-width:160px;font-weight:700}.lib-i .mt2{font-size:12px;color:var(--mut)}
+.badge{background:var(--pri);color:#fff;border-radius:6px;padding:1px 8px;font-size:11px}
+.offscreen{position:fixed;left:-99999px;top:0;display:block}
+#printRoot{display:none}
+@media print{
+ body>*:not(#printRoot){display:none!important}
+ #printRoot{display:block}
+ .page{box-shadow:none;break-after:page;page-break-after:always;zoom:1!important}
+ body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1><i data-lucide="file-text"></i> ساخت برگه آزمون حضوری</h1>
+  <label class="row" title="رنگ اصلی">رنگ <input type="color" id="color" value="#1e3a8a"></label>
+  <button class="btn p" id="libBtn"><i data-lucide="library"></i> <span id="curName">آزمون‌ها</span></button>
+  <span id="saveSt" class="lb" style="font-size:12px;color:var(--mut)"></span>
+  <button class="btn" id="saveBtn" title="ذخیره (Ctrl+S)"><i data-lucide="save"></i> ذخیره</button>
+  <button class="btn" id="themeBtn"><i data-lucide="moon"></i> تیره/روشن</button>
+  <button class="btn" id="resetBtn"><i data-lucide="rotate-ccw"></i> بازنشانی</button>
+</header>
+<div class="tabs">
+  <button class="tab on" data-tab="t1"><i data-lucide="settings"></i> تنظیمات آزمون</button>
+  <button class="tab" data-tab="t2"><i data-lucide="list-checks"></i> طراحی سوالات</button>
+  <button class="tab" data-tab="t4"><i data-lucide="database"></i> بانک سوالات</button>
+  <button class="tab" data-tab="t3"><i data-lucide="layout-template"></i> طراحی برگه امتحانی</button>
+</div>
+<main>
+<!-- TAB 1 -->
+<section class="pane on" id="t1">
+ <div class="grid">
+  <div class="f"><label>نام آموزشگاه / دانشگاه / مدرسه</label><input type="text" data-s="school"></div>
+  <div class="f"><label>عنوان آزمون</label><input type="text" data-s="title" placeholder="مثلاً آزمون میان‌ترم"></div>
+  <div class="f"><label>پایه / رشته / درس</label><input type="text" data-s="grade"></div>
+  <div class="f"><label>نام طراح</label><input type="text" data-s="designer"></div>
+  <div class="f"><label>نام دبیر</label><input type="text" data-s="teacher"></div>
+  <div class="f"><label>تاریخ آزمون (شمسی)</label><div class="dp"><input type="text" readonly id="dateInp" data-s="date" placeholder="انتخاب تاریخ"><div class="dp-pop" id="dpPop"></div></div></div>
+  <div class="f"><label>مدت آزمون</label><div class="row"><input type="number" min="0" data-s="hours" style="width:45%"> ساعت <input type="number" min="0" max="59" data-s="minutes" style="width:30%"> دقیقه</div></div>
+  <div class="f"><label>نمره کل</label><input type="number" min="1" step="0.25" data-s="total"></div>
+  <div class="f w"><label>توضیحات و قوانین آزمون</label><textarea data-s="rules" rows="4"></textarea></div>
+  <div class="f w"><label>لوگو (اختیاری)</label><div class="row"><img id="logoPv" class="logo-pv" alt=""><input type="file" id="logoFile" accept="image/*"><button class="btn s d" id="logoDel"><i data-lucide="trash-2"></i> حذف</button></div></div>
+ </div>
+</section>
+<!-- TAB 2 -->
+<section class="pane" id="t2">
+ <div class="lb" style="margin-bottom:6px">بخش ایجاد سوال جدید</div>
+ <div id="draftBox"></div>
+ <div class="row" style="margin:14px 0">
+  <button class="btn" id="fromBank"><i data-lucide="library"></i> افزودن از بانک سوالات</button>
+  <button class="btn" id="addSec"><i data-lucide="folder-plus"></i> افزودن بخش</button>
+  <span class="sp"></span>
+  <button class="btn" id="expJ"><i data-lucide="download"></i> خروجی JSON</button>
+  <button class="btn" id="impJ"><i data-lucide="upload"></i> ورود JSON</button>
+  <input type="file" id="impF" accept=".json,application/json" hidden>
+ </div>
+ <div id="sumBar"></div>
+ <div class="lb" style="margin:6px 0">سوالات طراحی‌شده</div>
+ <div id="qList"></div>
+</section>
+<section class="pane" id="t4">
+ <div class="lb" style="margin-bottom:6px">مشخصات بانک</div>
+ <div class="mt">
+  <div><div class="lb">نام درس</div><input type="text" data-bk="subject" placeholder="مثلاً ریاضی"></div>
+  <div><div class="lb">پایه</div><input type="text" data-bk="grade" placeholder="مثلاً نهم"></div>
+ </div>
+ <div class="lb" style="margin:16px 0 6px">فصل‌ها و درس‌ها <span style="font-weight:400">(اختیاری)</span></div>
+ <div id="chapList"></div>
+ <button class="btn s" id="addCh" style="margin-top:6px"><i data-lucide="plus"></i> افزودن فصل</button>
+ <div class="lb" style="margin:18px 0 6px">سوال جدید برای بانک</div>
+ <div id="bankDraft"></div>
+ <div class="row" style="margin:14px 0"><span class="lb sp" id="bkCount"></span><span class="lb">نمایش:</span><select id="bkFilter" data-bf></select></div>
+ <div id="bankList"></div>
+</section>
+<!-- TAB 3 -->
+<section class="pane" id="t3">
+ <div class="pv">
+  <div class="opts">
+   <div class="box"><h3>قالب صفحه</h3><div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="f"><label>اندازه</label><select data-l="size"><option>A4</option><option>A5</option></select></div>
+    <div class="f"><label>جهت</label><select data-l="orient"><option value="p">عمودی</option><option value="l">افقی</option></select></div>
+    <div class="f"><label>چیدمان</label><select data-l="cols"><option value="1">یک‌ستونه</option><option value="2">دوستونه</option></select></div>
+    <div class="f"><label>ساختار سوالات</label><select data-l="tbl"><option value="">متنی (شماره کنار سوال)</option><option value="1">جدولی (شماره | متن | بارم)</option></select></div></div>
+    <div class="lb" style="margin:12px 0 4px">حاشیه‌های صفحه (میلی‌متر)</div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:6px">
+     <div class="f"><label>بالا</label><input type="number" min="0" max="50" data-l="mT"></div>
+     <div class="f"><label>راست</label><input type="number" min="0" max="50" data-l="mR"></div>
+     <div class="f"><label>پایین</label><input type="number" min="0" max="50" data-l="mB"></div>
+     <div class="f"><label>چپ</label><input type="number" min="0" max="50" data-l="mL"></div></div>
+    <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn s" data-mg="10">کم</button><button class="btn s" data-mg="15">متوسط</button><button class="btn s" data-mg="22">زیاد</button><button class="btn s" data-mg="reset"><i data-lucide="rotate-ccw"></i> پیش‌فرض</button></div></div>
+   <div class="box"><h3>سرصفحه</h3>
+    <div class="f"><label>حالت</label><select data-l="header"><option value="std">استاندارد</option><option value="min">مینیمال</option><option value="none">بدون سرصفحه</option></select></div>
+    <div class="lb" style="margin:10px 0 4px">فیلدهای دانش‌آموز</div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:6px">
+     <label class="chk"><input type="checkbox" data-l="f_name"> نام و نام خانوادگی</label>
+     <label class="chk"><input type="checkbox" data-l="f_sid"> شماره دانش‌آموزی</label>
+     <label class="chk"><input type="checkbox" data-l="f_cls"> کلاس</label>
+     <label class="chk"><input type="checkbox" data-l="f_date"> تاریخ</label>
+     <label class="chk"><input type="checkbox" data-l="f_score"> نمره</label>
+     <label class="chk"><input type="checkbox" data-l="f_sign"> امضا</label></div>
+    <div class="f" style="margin-top:10px"><label>نمایش مشخصات</label><select data-l="stuStyle"><option value="boxed">در کادر</option><option value="dots">خط‌چین</option></select></div></div>
+   <div class="box"><h3>پاصفحه</h3>
+    <label class="chk"><input type="checkbox" data-l="pnum"> شماره صفحه (صفحه ۱ از ۳)</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" data-l="luck"> نمایش «موفق باشید»</label>
+    <div class="f" style="margin-top:8px"><label>متن دلخواه</label><input type="text" data-l="ftext"></div></div>
+   <div class="box"><h3>استایل برگه</h3><div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="f"><label>فونت</label><select data-l="font"><option>Vazirmatn</option><option>Sahel</option><option>Samim</option><option>Shabnam</option><option>Noto Naskh Arabic</option></select></div>
+    <div class="f"><label>اندازه فونت</label><select data-l="fsize"><option value="12">کوچک</option><option value="14">متوسط</option><option value="16">بزرگ</option></select></div>
+    <div class="f"><label>فاصله سوالات</label><select data-l="gap"><option value="6">کم</option><option value="14">متوسط</option><option value="24">زیاد</option></select></div>
+    <div class="f"><label>خط بین سوالات</label><div class="row"><label class="chk"><input type="checkbox" data-l="sep"> نمایش</label><select data-l="sepW" style="flex:1"><option value="0.5">نازک</option><option value="1">متوسط</option><option value="2">ضخیم</option></select></div></div>
+    <div class="f"><label>اعداد</label><select data-l="fa"><option value="1">فارسی</option><option value="0">لاتین</option></select></div></div></div>
+   <div class="box"><h3>پیوست‌ها</h3>
+    <label class="chk"><input type="checkbox" data-l="asheet"> افزودن پاسخنامه جداگانه در انتهای PDF</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" data-l="akey"> افزودن کلید پاسخ (برای دبیر)</label></div>
+   <button class="btn p big" id="dlBtn" style="width:100%;justify-content:center"><i data-lucide="file-down"></i> دانلود PDF</button>
+  </div>
+  <div class="pvbox" id="pvBox"><div id="pvRoot"></div></div>
+ </div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="mbox">
+ <div class="row"><b class="sp">پیش‌نمایش نهایی برگه</b>
+  <button class="btn p" id="mDl"><i data-lucide="file-down"></i> دانلود PDF</button>
+  <button class="btn" id="mPr"><i data-lucide="printer"></i> چاپ مستقیم</button>
+  <button class="btn" id="mX"><i data-lucide="x"></i> بستن</button></div>
+ <div class="mbody"><div class="mroot" id="mRoot"></div></div>
+</div></div>
+<div class="modal" id="pkModal"><div class="mbox" style="width:min(720px,100%)">
+ <div class="row"><b class="sp">افزودن سوال از بانک</b>
+  <select id="pkFilter"></select>
+  <button class="btn p" id="pkAdd"><i data-lucide="plus"></i> افزودن انتخاب‌شده‌ها</button>
+  <button class="btn" id="pkX"><i data-lucide="x"></i></button></div>
+ <div class="mbody" style="background:var(--bg)" id="pkList"></div>
+</div></div>
+<div class="modal" id="libModal"><div class="mbox" style="width:min(720px,100%)">
+ <div class="row"><b class="sp">کتابخانه آزمون‌ها</b>
+  <button class="btn p" id="libNew"><i data-lucide="file-plus"></i> آزمون جدید</button>
+  <button class="btn" id="libX"><i data-lucide="x"></i></button></div>
+ <div class="mbody" style="background:var(--bg)" id="libList"></div>
+ <div class="row" style="padding:10px 16px;border-top:1px solid var(--bd)">
+  <span class="lb sp" style="font-size:12px">همه آزمون‌ها در مرورگر ذخیره می‌شوند. برای انتقال یا نگهداری، فایل پشتیبان بگیرید.</span>
+  <button class="btn s" id="bkExp"><i data-lucide="download"></i> پشتیبان کامل</button>
+  <button class="btn s" id="bkImp"><i data-lucide="upload"></i> بازیابی پشتیبان</button>
+  <input type="file" id="bkF" accept=".json,application/json" hidden>
+ </div>
+</div></div>
+<div id="toasts"></div>
+<div id="printRoot"></div>
+<style id="pageCss"></style>
+
+<script>
+/* ================= Utilities ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const icons=()=>window.lucide&&lucide.createIcons();
+function toast(m,err){const t=document.createElement('div');t.className='toast'+(err?' er':'');t.textContent=m;$('#toasts').append(t);setTimeout(()=>t.remove(),3200)}
+const LETTERS=['الف','ب','ج','د','ه','و','ز','ح','ط','ی'];
+const TYPES={mcq:'چهارگزینه‌ای',tf:'صحیح / غلط',blank:'جای خالی',short:'پاسخ کوتاه',essay:'تشریحی',match:'جورکردن',image:'سوال با تصویر'};
+function fileToDataURL(file,max=900){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};im.src=r.result};r.readAsDataURL(file)})}
+
+/* ================= Jalali ================= */
+function g2j(gy,gm,gd){const g=[0,31,59,90,120,151,181,212,243,273,304,334];let y2=gm>2?gy+1:gy;let d=355666+365*gy+Math.floor((y2+3)/4)-Math.floor((y2+99)/100)+Math.floor((y2+399)/400)+gd+g[gm-1];let jy=-1595+33*Math.floor(d/12053);d%=12053;jy+=4*Math.floor(d/1461);d%=1461;if(d>365){jy+=Math.floor((d-1)/365);d=(d-1)%365}const jm=d<186?1+Math.floor(d/31):7+Math.floor((d-186)/30);const jd=1+(d<186?d%31:(d-186)%30);return[jy,jm,jd]}
+function j2g(jy,jm,jd){jy+=1595;let d=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:((jm-7)*30)+186);let gy=400*Math.floor(d/146097);d%=146097;if(d>36524){gy+=100*Math.floor(--d/36524);d%=36524;if(d>=365)d++}gy+=4*Math.floor(d/1461);d%=1461;if(d>365){gy+=Math.floor((d-1)/365);d=(d-1)%365}let gd=d+1;const s=[0,31,((gy%4==0&&gy%100!=0)||gy%400==0)?29:28,31,30,31,30,31,31,30,31,30,31];let gm=0;for(gm=0;gm<13&&gd>s[gm];gm++)gd-=s[gm];return[gy,gm,gd]}
+const jLeap=y=>{const[g1,g2,g3]=j2g(y,12,30);const r=g2j(g1,g2,g3);return r[1]==12&&r[2]==30};
+const jDays=(y,m)=>m<=6?31:m<=11?30:(jLeap(y)?30:29);
+const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const jToday=()=>{const d=new Date();return g2j(d.getFullYear(),d.getMonth()+1,d.getDate())};
+const p2=n=>String(n).padStart(2,'0');
+
+/* ================= State ================= */
+const KEY='examBuilder.v1';
+const defSettings=()=>({school:'',title:'',grade:'',designer:'',teacher:'',date:(t=>`${t[0]}/${p2(t[1])}/${p2(t[2])}`)(jToday()),hours:1,minutes:0,total:20,rules:'',logo:''});
+const defLayout=()=>({size:'A4',orient:'p',margin:'15',cols:'1',header:'std',f_name:true,f_sid:true,f_cls:true,f_date:false,f_score:false,f_sign:false,stuStyle:'boxed',pnum:true,luck:true,ftext:'',font:'Vazirmatn',fsize:'14',gap:'14',fa:'1',asheet:false,akey:false,mT:'15',mR:'15',mB:'15',mL:'15',sep:false,sepW:'1',tbl:false});
+let S=defSettings(),L=defLayout(),ITEMS=[],THEME='light',COLOR='#1e3a8a';
+const LKEY='examBuilder.lib.v1';let LIB={cur:null,exams:{}};
+function mkExam(name,s,l,it){return{id:uid(),name,updated:Date.now(),S:s,L:l,ITEMS:it}}
+function load(){let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(old){THEME=old.THEME||'light';COLOR=old.COLOR||COLOR}
+ try{LIB=JSON.parse(localStorage.getItem(LKEY))||LIB}catch(e){}
+ if(!LIB.bank)LIB.bank={subject:'',grade:'',chapters:[],qs:[]};
+ if(!LIB.cur||!LIB.exams[LIB.cur]){const ids=Object.keys(LIB.exams);
+  if(ids.length)LIB.cur=ids[0];
+  else{const e=old&&old.S?mkExam(old.S.title||'آزمون من',old.S,old.L||defLayout(),old.ITEMS||[]):mkExam('آزمون جدید',defSettings(),defLayout(),[]);LIB.exams[e.id]=e;LIB.cur=e.id}}
+ const c=LIB.exams[LIB.cur];S={...defSettings(),...c.S};L={...defLayout(),...c.L};ITEMS=c.ITEMS||[]}
+let saveT;function saveNow(){try{const c=LIB.exams[LIB.cur];Object.assign(c,{S,L,ITEMS,updated:Date.now()});
+ localStorage.setItem(KEY,JSON.stringify({THEME,COLOR}));localStorage.setItem(LKEY,JSON.stringify(LIB));
+ const t=new Date();$('#saveSt').textContent='ذخیره شد ✓ '+fn(p2(t.getHours())+':'+p2(t.getMinutes()));$('#saveSt').style.color='var(--ok)';return true}
+ catch(e){$('#saveSt').textContent='ذخیره نشد!';$('#saveSt').style.color='var(--wn)';toast('فضای ذخیره‌سازی مرورگر پر است؛ با پشتیبان‌گیری فایل را نگه دارید',true);return false}}
+function flush(){if(saveT){clearTimeout(saveT);saveT=null;saveNow()}}
+window.addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')flush()});
+$('#saveBtn').onclick=()=>{flush();saveNow()&&toast('آزمون ذخیره شد')};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='s'){e.preventDefault();$('#saveBtn').click()}});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+function save(){clearTimeout(saveT);$('#saveSt').textContent='در حال ذخیره…';saveT=setTimeout(saveNow,400)}
+/* Library */
+const fmtD=t=>{const d=new Date(t),j=g2j(d.getFullYear(),d.getMonth()+1,d.getDate());return fn(`${j[0]}/${p2(j[1])}/${p2(j[2])} ${p2(d.getHours())}:${p2(d.getMinutes())}`)};
+function switchTo(id){saveNow();LIB.cur=id;DRAFT=newQ('mcq');const c=LIB.exams[id];S={...defSettings(),...c.S};L={...defLayout(),...c.L};ITEMS=c.ITEMS||[];saveNow();syncUI();renderQ();refreshPreview();updName()}
+function updName(){$('#curName').textContent=LIB.exams[LIB.cur].name||'آزمون‌ها'}
+function renderLib(){const arr=Object.values(LIB.exams).sort((a,b)=>b.updated-a.updated);
+ $('#libList').innerHTML=arr.map(e=>{const q=(e.ITEMS||[]).filter(i=>i.type!='section'),sum=q.reduce((a,x)=>a+(+x.points||0),0);
+  return `<div class="lib-i ${e.id==LIB.cur?'cur':''}" data-id="${e.id}"><div class="nm">${esc(e.name)} ${e.id==LIB.cur?'<span class="badge">فعلی</span>':''}<div class="mt2">${fn(q.length)} سوال · بارم ${fn(sum)} از ${fn(e.S.total)} · ${fmtD(e.updated)}</div></div>
+  ${e.id==LIB.cur?'':'<button class="btn s" data-a="open"><i data-lucide="folder-open"></i> باز کردن</button>'}
+  <button class="btn s" data-a="ren" title="تغییر نام"><i data-lucide="pencil"></i></button>
+  <button class="btn s" data-a="dup" title="کپی"><i data-lucide="copy"></i></button>
+  <button class="btn s d" data-a="del" title="حذف"><i data-lucide="trash-2"></i></button></div>`}).join('');icons()}
+$('#libBtn').onclick=()=>{saveNow();renderLib();$('#libModal').classList.add('on')};
+$('#bkExp').onclick=()=>{flush();const blob=new Blob([JSON.stringify({app:'exam-builder',version:2,THEME,COLOR,lib:LIB},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='exam-library-backup.json';a.click();toast('پشتیبان ذخیره شد')};
+$('#bkImp').onclick=()=>$('#bkF').click();
+$('#bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d.lib||!d.lib.exams)throw 0;
+ if(!confirm('آزمون‌های پشتیبان به کتابخانه اضافه می‌شوند. ادامه؟'))return;
+ if(d.lib.bank){const B=bankOf(),B0=d.lib.bank,cm={};(B0.chapters||[]).forEach(c=>{const id=uid();cm[c.id]=id;B.chapters.push({id,name:c.name})});(B0.qs||[]).forEach(q=>B.qs.push({...q,id:uid(),chapters:(q.chapters||[]).map(x=>cm[x]).filter(Boolean)}))}
+ const map={};Object.values(d.lib.exams).forEach(x=>{const id=uid();map[x.id]=id;LIB.exams[id]={...x,id}});
+ if(!LIB.exams[LIB.cur]||!Object.keys(LIB.exams).length)LIB.cur=Object.keys(LIB.exams)[0];
+ saveNow();renderLib();toast('پشتیبان بازیابی شد')}catch(er){toast('فایل پشتیبان نامعتبر است',true)}};
+$('#libX').onclick=()=>$('#libModal').classList.remove('on');
+$('#libModal').onclick=e=>{if(e.target.id=='libModal')$('#libModal').classList.remove('on')};
+$('#libNew').onclick=()=>{const n=prompt('نام آزمون جدید:','آزمون جدید');if(n===null)return;saveNow();const e=mkExam(n.trim()||'آزمون جدید',defSettings(),defLayout(),[]);LIB.exams[e.id]=e;switchTo(e.id);renderLib();toast('آزمون جدید ساخته شد')};
+let delArm=null;
+$('#libList').onclick=ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const id=b.closest('.lib-i').dataset.id,e=LIB.exams[id],a=b.dataset.a;
+ if(a=='open'){switchTo(id);renderLib();$('#libModal').classList.remove('on');toast('«'+e.name+'» باز شد')}
+ else if(a=='ren'){const n=prompt('نام جدید:',e.name);if(n&&n.trim()){e.name=n.trim();saveNow();updName();renderLib()}}
+ else if(a=='dup'){saveNow();const c=JSON.parse(JSON.stringify(e));c.id=uid();c.name=e.name+' (کپی)';c.updated=Date.now();LIB.exams[c.id]=c;saveNow();renderLib();toast('کپی ساخته شد')}
+ else if(a=='del'){if(delArm!=id){delArm=id;b.classList.add('armed');b.innerHTML='مطمئنی؟';setTimeout(()=>{if(delArm==id){delArm=null;renderLib()}},3500);return}
+  delArm=null;delete LIB.exams[id];
+  if(!Object.keys(LIB.exams).length){const n=mkExam('آزمون جدید',defSettings(),defLayout(),[]);LIB.exams[n.id]=n;LIB.cur=n.id}
+  if(id==LIB.cur)LIB.cur=Object.keys(LIB.exams)[0];
+  const c=LIB.exams[LIB.cur];S={...defSettings(),...c.S};L={...defLayout(),...c.L};ITEMS=c.ITEMS||[];saveNow();syncUI();renderQ();refreshPreview();updName();renderLib();toast('آزمون حذف شد')}};
+const newQ=type=>({id:uid(),type,text:'',points:1,image:'',options:['','','',''],correct:0,tf:true,answer:'',lines:4,left:['',''],right:['',''],map:[0,0]});
+
+/* ================= Theme / tabs ================= */
+function applyTheme(){document.documentElement.dataset.theme=THEME;document.documentElement.style.setProperty('--pri',COLOR);$('#color').value=COLOR}
+$('#themeBtn').onclick=()=>{THEME=THEME=='dark'?'light':'dark';applyTheme();save()};
+$('#color').oninput=e=>{COLOR=e.target.value;applyTheme();save()};
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x==b));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==b.dataset.tab));if(b.dataset.tab=='t3')refreshPreview();if(b.dataset.tab=='t2')renderQ();if(b.dataset.tab=='t4')renderBank()});
+let armT;$('#resetBtn').onclick=function(){if(!this.classList.contains('armed')){this.classList.add('armed');this.innerHTML='مطمئنی؟ دوباره کلیک کن';armT=setTimeout(disarm,4000);return}
+ clearTimeout(armT);disarm();S=defSettings();L=defLayout();ITEMS=[];save();syncUI();renderQ();refreshPreview();toast('همه‌چیز بازنشانی شد')};
+function disarm(){const b=$('#resetBtn');b.classList.remove('armed');b.innerHTML='<i data-lucide="rotate-ccw"></i> بازنشانی';icons()}
+
+/* ================= Tab 1 bindings ================= */
+function syncUI(){
+ $$('[data-s]').forEach(e=>e.value=S[e.dataset.s]??'');
+ $$('[data-mg]').forEach(b=>b.onclick=()=>{const v=b.dataset.mg;const x=v=='reset'?'15':v;['mT','mR','mB','mL'].forEach(k=>L[k]=x);save();syncUI();refreshPreview()});
+$$('[data-l]').forEach(e=>{const v=L[e.dataset.l];e.type=='checkbox'?e.checked=!!v:e.value=v});
+ $('#logoPv').src=S.logo||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+}
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.s){S[t.dataset.s]=t.type=='number'?+t.value:t.value;save();if(t.dataset.s=='total')renderSum();refreshPreview()}
+ if(t.dataset.l){L[t.dataset.l]=t.type=='checkbox'?t.checked:t.value;save();refreshPreview()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.l&&t.tagName=='SELECT'){L[t.dataset.l]=t.value;save();refreshPreview()}});
+$('#logoFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;S.logo=await fileToDataURL(f,400);save();syncUI();toast('لوگو افزوده شد')};
+$('#logoDel').onclick=()=>{S.logo='';save();syncUI()};
+
+/* Jalali date picker */
+(function(){const inp=$('#dateInp'),pop=$('#dpPop');let y,m;
+ function open(){const p=(S.date||'').split('/').map(Number);[y,m]=p.length==3&&p[0]?[p[0],p[1]]:jToday();draw();pop.classList.add('on')}
+ function draw(){const first=new Date(...j2g(y,m,1).map((v,i)=>i==1?v-1:v)).getDay();const off=(first+1)%7;const n=jDays(y,m);const t=jToday();const sel=(S.date||'').split('/').map(Number);
+  let h=`<div class="dp-h"><button class="btn s" data-d="-1">▶</button><select data-mm>${MONTHS.map((x,i)=>`<option value="${i+1}" ${i+1==m?'selected':''}>${x}</option>`).join('')}</select><input type="number" data-yy value="${y}"><button class="btn s" data-d="1">◀</button></div><div class="dp-g">${'شیدسچپج'.split('').map(x=>`<b>${x}</b>`).join('')}`;
+  for(let i=0;i<off;i++)h+='<span></span>';
+  for(let d=1;d<=n;d++){const c=(sel[0]==y&&sel[1]==m&&sel[2]==d?'sel ':'')+(t[0]==y&&t[1]==m&&t[2]==d?'today':'');h+=`<button class="${c}" data-day="${d}">${d.toString().replace(/\d/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x])}</button>`}
+  pop.innerHTML=h+'</div>'}
+ inp.onclick=open;
+ pop.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d){m+=+b.dataset.d;if(m>12){m=1;y++}if(m<1){m=12;y--}draw()}
+  if(b.dataset.day){S.date=`${y}/${p2(m)}/${p2(b.dataset.day)}`;inp.value=S.date;pop.classList.remove('on');save();refreshPreview()}};
+ pop.onchange=e=>{if(e.target.dataset.mm)m=+e.target.value;if(e.target.dataset.yy)y=+e.target.value||y;draw()};
+ document.addEventListener('click',e=>{if(!e.target.closest('.dp'))pop.classList.remove('on')});
+})();
+
+/* ================= Question bank & Tab 2 ================= */
+let DRAFT=newQ('mcq'),BDRAFT=newQ('mcq'),BFILT='',PKFILT='',CUR='t2';
+const qList=$('#qList'),bList=$('#bankList');
+const bankOf=()=>LIB.bank;
+const qs=()=>ITEMS.filter(i=>i.type!='section');
+const match=(q,f)=>!f||(f=='none'?!(q.chapters||[]).length:(q.chapters||[]).includes(f));
+function afterEdit(rr){save();if(rr)(CUR=='t4'?renderBank():renderQ());else if(CUR!='t4')renderSum()}
+function renderSum(){const sum=qs().reduce((a,q)=>a+(+q.points||0),0),tot=+S.total||0;const ok=Math.abs(sum-tot)<1e-6;
+ $('#sumBar').innerHTML=qs().length?`<div class="warn ${ok?'ok':'bad'}">جمع بارم: ${sum} از ${tot} ${ok?'— مطابقت دارد ✓':`— اختلاف ${Math.round((sum-tot)*100)/100} نمره (${sum>tot?'بیشتر':'کمتر'} از نمره کل)`} · تعداد سوالات: ${qs().length}</div>`:''}
+function optsSel(q){return q.right.map((_,i)=>`<option value="${i}">${LETTERS[i]||i+1}</option>`).join('')}
+function secTotal(idx){let s=0;for(let i=idx+1;i<ITEMS.length&&ITEMS[i].type!='section';i++)s+=+ITEMS[i].points||0;return s}
+function setPath(o,p,v){const k=p.split('.');let t=o;for(let i=0;i<k.length-1;i++)t=t[k[i]];t[k[k.length-1]]=v}
+function chOpts(sel,none){return (none?'<option value="none">بدون فصل مشخص</option>':'')+bankOf().chapters.map(c=>`<option value="${c.id}" ${sel==c.id?'selected':''}>${esc(c.name)||'بی‌نام'}</option>`).join('')}
+function qCard(q,n,draft,bank){
+ const hd=(draft||bank)?'':`<span class="hd" title="جابه‌جایی"><i data-lucide="grip-vertical"></i></span>`;
+ const acts=draft?`<button class="btn p" data-a="addq"><i data-lucide="${bank?'save':'plus'}"></i> ${bank?'ذخیره در بانک':'افزودن به امتحان'}</button>`:`<button class="btn s" data-a="dup" title="کپی"><i data-lucide="copy"></i></button><button class="btn s d" data-a="del" title="حذف"><i data-lucide="trash-2"></i></button>`;
+ let b=`<textarea data-f="text" placeholder="${q.type=='blank'?'متن سوال؛ جای خالی را با ___ مشخص کنید':'متن سوال'}">${esc(q.text)}</textarea>`;
+ if(q.type=='blank')b+=`<div class="row"><button class="btn s" data-a="ins"><i data-lucide="minus"></i> درج جای خالی</button><input type="text" data-f="answer" value="${esc(q.answer)}" placeholder="پاسخ صحیح" style="flex:1"></div>`;
+ if(q.type=='mcq')b+=q.options.map((o,i)=>`<div class="opt"><input type="radio" name="c${q.id}" data-f="correct" data-v="${i}" ${q.correct==i?'checked':''} title="گزینه صحیح"><input type="text" data-f="options.${i}" value="${esc(o)}" placeholder="گزینه ${i+1}"></div>`).join('');
+ if(q.type=='tf')b+=`<div class="row"><span class="lb">پاسخ صحیح:</span><label class="chk"><input type="radio" name="t${q.id}" data-f="tf" data-v="1" ${q.tf?'checked':''}> صحیح</label><label class="chk"><input type="radio" name="t${q.id}" data-f="tf" data-v="0" ${!q.tf?'checked':''}> غلط</label></div>`;
+ if(q.type=='short')b+=`<input type="text" data-f="answer" value="${esc(q.answer)}" placeholder="پاسخ نمونه">`;
+ if(q.type=='essay'||q.type=='image')b+=`<div class="row"><span class="lb">تعداد خطوط پاسخ:</span><input type="number" min="0" max="40" data-f="lines" value="${q.lines}" style="width:80px"></div><textarea data-f="answer" rows="2" placeholder="پاسخ نمونه (برای کلید پاسخ)">${esc(q.answer)}</textarea>`;
+ if(q.type=='match')b+=`<div class="mt"><div><div class="lb">ستون راست (موارد)</div>${q.left.map((v,i)=>`<div class="opt" style="margin-top:6px"><input type="text" data-f="left.${i}" value="${esc(v)}" placeholder="مورد ${i+1}"><select data-f="map.${i}" style="width:70px" title="پاسخ صحیح">${optsSel(q).replace(`value="${q.map[i]}"`,`value="${q.map[i]}" selected`)}</select><button class="btn s d" data-a="rml" data-i="${i}"><i data-lucide="x"></i></button></div>`).join('')}<button class="btn s" data-a="addl" style="margin-top:6px"><i data-lucide="plus"></i> مورد</button></div><div><div class="lb">ستون چپ (گزینه‌ها)</div>${q.right.map((v,i)=>`<div class="opt" style="margin-top:6px"><b style="min-width:26px">${LETTERS[i]||i+1}</b><input type="text" data-f="right.${i}" value="${esc(v)}"><button class="btn s d" data-a="rmr" data-i="${i}"><i data-lucide="x"></i></button></div>`).join('')}<button class="btn s" data-a="addr" style="margin-top:6px"><i data-lucide="plus"></i> گزینه</button></div></div>`;
+ b+=`<div class="row"><span class="lb">تصویر سوال:</span><input type="file" accept="image/*" data-a="img">${q.image?`<img class="qimg" src="${q.image}"><button class="btn s d" data-a="rmimg"><i data-lucide="x"></i></button>`:''}</div>`;
+ if(bank)b+=`<div class="chips"><span class="lb">فصل / درس:</span>${bankOf().chapters.map(c=>`<label class="chk"><input type="checkbox" data-a="ch" data-i="${c.id}" ${(q.chapters||[]).includes(c.id)?'checked':''}> ${esc(c.name)||'بی‌نام'}</label>`).join('')||'<span class="lb">فصلی تعریف نشده (اختیاری)</span>'}</div>`;
+ const badge=draft?'<span class="qn" style="background:var(--wn)">پیش‌نویس</span>':`<span class="qn">${n}</span>`;
+ return `<div class="qc${draft?' draft':''}" data-id="${draft?'draft':q.id}"><div class="qh">${hd}${badge}<select data-f="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${q.type==k?'selected':''}>${v}</option>`).join('')}</select><span class="sp"></span><label class="lb">بارم</label><input type="number" min="0" step="0.25" data-f="points" value="${q.points}">${acts}</div><div class="qb">${b}</div></div>`;
+}
+function renderDraft(){$('#draftBox').innerHTML=qCard(DRAFT,0,true)}
+function renderQ(){
+ renderSum();renderDraft();
+ if(!ITEMS.length){qList.innerHTML='<div class="empty"><i data-lucide="inbox"></i><p>هنوز سوالی به امتحان اضافه نشده است.<br>سوال را در بخش بالا طراحی، از بانک انتخاب، یا با «افزودن به امتحان» اضافه کنید.</p></div>';icons();return}
+ let n=0;
+ qList.innerHTML=ITEMS.map((q,idx)=>{
+  if(q.type=='section'){const sub=secTotal(idx);return `<div class="qc sec" data-id="${q.id}"><div class="qh"><span class="hd"><i data-lucide="grip-vertical"></i></span><b>بخش</b><input type="text" data-f="title" value="${esc(q.title)}" placeholder="مثلاً بخش اول: سوالات چندگزینه‌ای" style="flex:1;min-width:180px"><span class="lb">جمع بارم: ${sub}</span><button class="btn s d" data-a="del" title="حذف"><i data-lucide="trash-2"></i></button></div></div>`}
+  n++;return qCard(q,n,false)}).join('');
+ icons();
+}
+function renderBank(){const B=bankOf();
+ $('#chapList').innerHTML=B.chapters.map(c=>`<div class="opt" style="margin-bottom:6px"><input type="text" data-chn="${c.id}" value="${esc(c.name)}" placeholder="مثلاً فصل ۲: کسرها" style="flex:1"><button class="btn s d" data-a="delch" data-i="${c.id}" title="حذف"><i data-lucide="x"></i></button></div>`).join('')||'<div class="lb">هنوز فصل یا درسی ثبت نشده است (اختیاری).</div>';
+ $('#bkFilter').innerHTML='<option value="">همه سوالات</option>'+chOpts(BFILT,true);
+ document.querySelector('[data-bk=subject]').value=B.subject;document.querySelector('[data-bk=grade]').value=B.grade;
+ $('#bankDraft').innerHTML=qCard(BDRAFT,0,true,true);
+ const list=B.qs.filter(q=>match(q,BFILT));
+ bList.innerHTML=list.length?list.map((q,i)=>qCard(q,i+1,false,true)).join(''):'<div class="empty"><i data-lucide="inbox"></i><p>سوالی در بانک نیست (یا در این فیلتر).</p></div>';
+ $('#bkCount').textContent=`تعداد سوالات بانک: ${fn(B.qs.length)}`;icons();
+}
+function openPick(){
+ $('#pkFilter').innerHTML='<option value="">همه سوالات</option>'+chOpts(PKFILT,true);
+ const B=bankOf(),list=B.qs.filter(q=>match(q,PKFILT));
+ $('#pkList').innerHTML=list.length?list.map(q=>{const cs=(q.chapters||[]).map(id=>B.chapters.find(c=>c.id==id)).filter(Boolean).map(c=>esc(c.name)).join('، ')||'بدون فصل';
+  return `<label class="lib-i"><input type="checkbox" data-pk="${q.id}"><div class="nm"><span class="qn" style="font-size:12px;background:var(--pri)">${TYPES[q.type]}</span> ${esc((q.text||q.left?.[0]||'(بدون متن)').slice(0,90))}<div class="mt2">${cs} · بارم ${fn(q.points)}</div></div></label>`}).join(''):'<div class="empty"><p>سوالی برای نمایش نیست.</p></div>';
+ $('#pkModal').classList.add('on');icons();
+}
+$('#fromBank').onclick=()=>{PKFILT='';openPick()};
+$('#pkFilter').onchange=e=>{PKFILT=e.target.value;openPick()};
+$('#pkX').onclick=()=>$('#pkModal').classList.remove('on');
+$('#pkAdd').onclick=()=>{const ids=[...document.querySelectorAll('#pkList input:checked')].map(x=>x.dataset.pk);
+ if(!ids.length){toast('حداقل یک سوال انتخاب کنید',true);return}
+ ids.forEach(id=>{const q=bankOf().qs.find(x=>x.id==id);if(q){const c=JSON.parse(JSON.stringify(q));c.id=uid();ITEMS.push(c)}});
+ CUR='t2';$('#pkModal').classList.remove('on');afterEdit(true);toast(`${fn(ids.length)} سوال به امتحان اضافه شد`)};
+$('#addSec').onclick=()=>{ITEMS.push({id:uid(),type:'section',title:''});CUR='t2';afterEdit(true)};
+$('#addCh').onclick=()=>{bankOf().chapters.push({id:uid(),name:''});save();renderBank();const x=document.querySelectorAll('[data-chn]');x[x.length-1]?.focus()};
+function scope(e){return e.currentTarget.id=='t4'?{arr:bankOf().qs,draft:()=>BDRAFT}:{arr:ITEMS,draft:()=>DRAFT}}
+function find(e,sc){const c=e.target.closest('.qc');if(!c)return null;if(c.dataset.id=='draft')return sc.draft();return sc.arr.find(i=>i.id==c.dataset.id)}
+function onInput(e){CUR=e.currentTarget.id;const t=e.target;
+ if(t.dataset.bk){bankOf()[t.dataset.bk]=t.value;save();return}
+ if(t.dataset.chn){const c=bankOf().chapters.find(x=>x.id==t.dataset.chn);if(c){c.name=t.value;save()}return}
+ const q=find(e,scope(e)),f=t.dataset.f;if(!q||!f||f=='type')return;if(t.type=='radio'&&f!='tf'&&f!='correct')return;
+ let v=t.value;if(f=='points')v=+v||0;if(f=='lines')v=Math.max(0,+v||0);if(f=='correct')v=+t.dataset.v;if(f=='tf')v=t.dataset.v=='1';if(f.startsWith('map.'))v=+v;
+ setPath(q,f,v);save();if(CUR!='t4'){if(f=='points'||f=='title')renderSum();refreshPreview()}}
+function onChange(e){CUR=e.currentTarget.id;const t=e.target;
+ if(t.dataset.bf!==undefined){BFILT=t.value;renderBank();return}
+ const q=find(e,scope(e));
+ if(t.dataset.a=='ch'){if(!q)return;const id=t.dataset.i;q.chapters=t.checked?[...new Set([...(q.chapters||[]),id])]:(q.chapters||[]).filter(x=>x!=id);afterEdit(false);return}
+ if(!q)return;
+ if(t.dataset.f=='type'){q.type=t.value;afterEdit(true)}
+ if(t.dataset.a=='img'&&t.files[0])fileToDataURL(t.files[0]).then(d=>{q.image=d;afterEdit(true)});
+ if(t.dataset.f?.startsWith('map.'))afterEdit(true)}
+function onClick(e){CUR=e.currentTarget.id;const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a=='delch'){const id=b.dataset.i,B=bankOf();B.chapters=B.chapters.filter(c=>c.id!=id);B.qs.forEach(x=>x.chapters=(x.chapters||[]).filter(y=>y!=id));save();renderBank();return}
+ const sc=scope(e),q=find(e,sc);if(!q)return;const i=+b.dataset.i,ix=sc.arr.indexOf(q);
+ if(a=='addq'){if(!q.text.trim()&&!q.image){toast('متن یا تصویر سوال را وارد کنید',true);return}
+  const c=JSON.parse(JSON.stringify(q));c.id=uid();
+  if(CUR=='t4'){bankOf().qs.push(c);const keep=BDRAFT.chapters;BDRAFT=newQ(BDRAFT.type);BDRAFT.chapters=keep;afterEdit(true);toast('سوال به بانک افزوده شد');return}
+  ITEMS.push(c);DRAFT=newQ(DRAFT.type);afterEdit(true);toast('سوال به امتحان اضافه شد');return}
+ if(a=='del'){sc.arr.splice(ix,1);afterEdit(true);toast('حذف شد')}
+ else if(a=='dup'){const c=JSON.parse(JSON.stringify(q));c.id=uid();sc.arr.splice(ix+1,0,c);afterEdit(true);toast('سوال کپی شد')}
+ else if(a=='ins'){const ta=b.closest('.qb').querySelector('textarea');const p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+' ___ '+ta.value.slice(p);q.text=ta.value;save()}
+ else if(a=='rmimg'){q.image='';afterEdit(true)}
+ else if(a=='addl'){q.left.push('');q.map.push(0);afterEdit(true)}
+ else if(a=='addr'){q.right.push('');afterEdit(true)}
+ else if(a=='rml'){if(q.left.length>1){q.left.splice(i,1);q.map.splice(i,1);afterEdit(true)}}
+ else if(a=='rmr'){if(q.right.length>1){q.right.splice(i,1);q.map=q.map.map(m=>m==i?0:m>i?m-1:m);afterEdit(true)}}}
+[$('#t2'),$('#t4')].forEach(p=>{p.addEventListener('input',onInput);p.addEventListener('change',onChange);p.addEventListener('click',onClick)});
+/* Drag & drop */
+let dragId=null;
+qList.addEventListener('mousedown',e=>{const c=e.target.closest('.qc');if(c)c.draggable=!!e.target.closest('.hd')});
+qList.addEventListener('touchstart',e=>{const c=e.target.closest('.qc');if(c)c.draggable=!!e.target.closest('.hd')},{passive:true});
+qList.addEventListener('dragstart',e=>{const c=e.target.closest('.qc');if(!c)return;dragId=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)});
+qList.addEventListener('dragover',e=>{const c=e.target.closest('.qc');if(!c||!dragId)return;e.preventDefault();$$('.qc',qList).forEach(x=>x.classList.remove('over-t','over-b'));const r=c.getBoundingClientRect();c.classList.add(e.clientY<r.top+r.height/2?'over-t':'over-b')});
+qList.addEventListener('drop',e=>{const c=e.target.closest('.qc');if(!c||!dragId)return;e.preventDefault();const r=c.getBoundingClientRect(),before=e.clientY<r.top+r.height/2;
+ const from=ITEMS.findIndex(i=>i.id==dragId);const [it]=ITEMS.splice(from,1);let to=ITEMS.findIndex(i=>i.id==c.dataset.id);if(!before)to++;ITEMS.splice(to,0,it);dragId=null;afterEdit(true)});
+qList.addEventListener('dragend',()=>{dragId=null;$$('.qc',qList).forEach(x=>{x.classList.remove('drag','over-t','over-b');x.draggable=false})});
+/* Import / Export */
+$('#expJ').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,settings:S,items:ITEMS},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='exam-questions.json';a.click();toast('فایل JSON ذخیره شد')};
+$('#impJ').onclick=()=>$('#impF').click();
+$('#impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());const arr=Array.isArray(d)?d:d.items;if(!Array.isArray(arr))throw 0;
+ ITEMS=arr.map(x=>x.type=='section'?{id:uid(),type:'section',title:x.title||''}:{...newQ(x.type in TYPES?x.type:'short'),...x,id:uid()});
+ if(d.settings&&confirm('تنظیمات آزمون هم جایگزین شود؟')){S={...S,...d.settings};syncUI()}
+ save();renderQ();toast('ورود اطلاعات انجام شد')}catch(er){toast('فایل JSON نامعتبر است',true)}};
+
+/* ================= Sheet builder ================= */
+const FA='۰۱۲۳۴۵۶۷۸۹';
+const fn=s=>L.fa=='1'?String(s).replace(/\d/g,d=>FA[d]):String(s);
+function fin(el){if(L.fa!='1')return el;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=fn(n.nodeValue);return el}
+const H=(html,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=html;return d};
+const nl=s=>esc(s).replace(/\n/g,'<br>');
+const num=v=>Math.round(v*100)/100;
+const mgv=k=>{const v=L[k];return Math.min(50,Math.max(0,+(v===undefined||v===''?L.margin:v)||0))};
+function pageDims(){const a=L.size=='A4'?[210,297]:[148,210];return L.orient=='l'?[a[1],a[0]]:a}
+function qHTML(q,no){
+ let t=nl(q.text||'');
+ if(q.type=='blank'){t=t.replace(/_{2,}/g,'<span class="blank"></span>');if(!/class="blank"/.test(t))t+=' <span class="blank"></span>'}
+ const pts=`<span class="pt">(${num(q.points)} نمره)</span>`;
+ let h=`<div class="qt">${L.tbl?'':`<span class="no">${no}.</span>`}<span class="tx">${t||'—'}</span>${L.tbl?'':pts}</div>`;
+ if(q.image)h+=`<img src="${q.image}">`;
+ if(q.type=='mcq'){const long=q.options.some(o=>o.length>28)||L.cols=='2';h+=`<div class="opg ${long?'one':''}">${q.options.map((o,i)=>`<div>${i+1}) ${esc(o)}</div>`).join('')}</div>`}
+ if(q.type=='tf')h+=`<div style="margin:2px 1.6em">☐ صحیح &nbsp;&nbsp;&nbsp; ☐ غلط</div>`;
+ if(q.type=='short')h+=`<div class="ln"></div>`;
+ if(q.type=='essay'||q.type=='image')h+=Array.from({length:+q.lines||0},()=>'<div class="ln"></div>').join('');
+ if(q.type=='match'){const m=Math.max(q.left.length,q.right.length);let r='';for(let i=0;i<m;i++)r+=`<tr><td>${i<q.left.length?`( &nbsp;&nbsp;&nbsp; ) ${i+1}. ${esc(q.left[i])}`:''}</td><td>${i<q.right.length?`${LETTERS[i]||i+1}) ${esc(q.right[i])}`:''}</td></tr>`;h+=`<table class="mtab">${r}</table>`}
+ if(L.tbl)return `<table class="qtab"><tr><td class="cn">${no}.</td><td class="ct">${h}</td><td class="cp">${pts}</td></tr></table>`;
+ return h}
+function stuFields(){const F=[['f_name','نام و نام خانوادگی:'],['f_sid','شماره دانش‌آموزی:'],['f_cls','کلاس:'],['f_date','تاریخ: '+S.date],['f_score','نمره:    از '+S.total],['f_sign','امضا:']].filter(f=>L[f[0]]);
+ return F.length?`<div class="stu ${L.stuStyle}">${F.map(f=>`<div>${esc(f[1])}</div>`).join('')}</div>`:''}
+function headerEl(){
+ const dur=[+S.hours?S.hours+' ساعت':'',+S.minutes?S.minutes+' دقیقه':''].filter(Boolean).join(' و ');
+ let h='';
+ if(L.header=='std'){
+  h=`<div class="hd-top">${S.logo?`<img src="${S.logo}">`:'<span style="width:20mm"></span>'}<div class="c"><div class="school">${esc(S.school)}</div><div class="etitle">${esc(S.title)||'برگه آزمون'}</div><div>${esc(S.grade)}</div></div>
+  <div class="meta">${S.date?`تاریخ: ${esc(S.date)}<br>`:''}${dur?`مدت: ${dur}<br>`:''}نمره کل: ${S.total}${S.designer?`<br>طراح: ${esc(S.designer)}`:''}${S.teacher?`<br>دبیر: ${esc(S.teacher)}`:''}</div></div>`+stuFields()}
+ else if(L.header=='min'){h=`<div style="text-align:center;font-weight:700;font-size:1.25em">${esc(S.title)||'برگه آزمون'}</div>`+(stuFields()||`<div class="stu ${L.stuStyle}" style="grid-template-columns:1fr"><div>نام:</div></div>`)}
+ if(S.rules.trim())h+=`<div class="rules"><b>توضیحات:</b> ${nl(S.rules)}</div>`;
+ return h?fin(H(h,'hd')):null}
+
+function build(root){
+ root.innerHTML='';const [W,Hh]=pageDims();const cols=+L.cols;
+ const mk=(c,first)=>{const p=document.createElement('div');p.className='page';p.style.cssText=`width:${W}mm;height:${Hh}mm;padding:${mgv('mT')}mm ${mgv('mR')}mm ${mgv('mB')}mm ${mgv('mL')}mm;font-family:'${L.font}',Vazirmatn,Tahoma,sans-serif;font-size:${L.fsize}px;--gap:${L.gap}px`;
+  const cc=document.createElement('div');cc.className='pcols'+(c==2?' two':'');for(let i=0;i<c;i++){const x=document.createElement('div');x.className='pcol';cc.append(x)}
+  const f=document.createElement('div');f.className='pft';f.innerHTML=`<span class="pn"></span><span>${esc(L.ftext)}</span><span>${L.luck?'موفق باشید':''}</span>`;fin(f);
+  p.append(cc,f);root.append(p);return p};
+ const pages=[];
+ function section(blocks,c,hdr){
+  let p=mk(c),ci=0;pages.push(p);if(hdr){p.insertBefore(hdr,p.firstChild)}
+  const colsEls=()=>$$('.pcol',p);
+  const over=el=>el.scrollHeight>el.clientHeight+1;
+  blocks.forEach(b=>{let col=colsEls()[ci];col.append(b);
+   if(over(col)&&col.children.length>1){col.removeChild(b);ci++;if(ci>=c){p=mk(c);pages.push(p);ci=0}colsEls()[ci].append(b)}});
+ }
+ const items=ITEMS;let blocks=[],pend=null,n=0;const totalQ=items.filter(i=>i.type!='section').length;
+ items.forEach(it=>{if(it.type=='section'){pend=H(esc(it.title),'sech');return}
+  n++;const d=H(qHTML(it,n),'q');fin(d);if(L.sep&&n<totalQ){d.style.borderBottom=`${+L.sepW||1}px solid #000`;d.style.paddingBottom='calc(var(--gap)/2)';d.style.marginBottom='calc(var(--gap)/2)'}if(pend){const w=document.createElement('div');fin(pend);w.append(pend,d);blocks.push(w);pend=null}else blocks.push(d)});
+ if(pend)blocks.push(pend);
+ if(!blocks.length)blocks.push(H('هنوز سوالی طراحی نشده است.','q'));
+ section(blocks,cols,headerEl());
+ const qq=ITEMS.filter(i=>i.type!='section');
+ if(L.asheet){
+  const hd=fin(H(`<div class="atitle">پاسخنامه — ${esc(S.title)||'برگه آزمون'}</div>`+stuFields(),'hd'));
+  let k=0;const bl=[];
+  qq.forEach(q=>{k++;if(q.type=='mcq')bl.push(fin(H(`<b>${k}.</b>`+[1,2,3,4].map(i=>`<span class="bub">${i}</span>`).join(''),'arow')));
+   else if(q.type=='tf')bl.push(fin(H(`<b>${k}.</b><span class="bub" style="width:12mm;border-radius:4mm">صحیح</span><span class="bub" style="width:12mm;border-radius:4mm">غلط</span>`,'arow')))});
+  bl.push(fin(H('<div style="font-size:.85em;color:#444;margin-top:3mm">پاسخ سایر سوالات را در برگه سوال بنویسید.</div>')));
+  section(bl,Math.min(2,cols>1?2:1),hd);
+ }
+ if(L.akey){
+  const hd=fin(H(`<div class="atitle">کلید پاسخ (ویژه دبیر) — ${esc(S.title)||'برگه آزمون'}</div>`,'hd'));
+  let k=0;const bl=[];
+  qq.forEach(q=>{k++;let a='';
+   if(q.type=='mcq')a=`گزینه ${q.correct+1}${q.options[q.correct]?': '+esc(q.options[q.correct]):''}`;
+   else if(q.type=='tf')a=q.tf?'صحیح':'غلط';
+   else if(q.type=='match')a=q.left.map((_,i)=>`${i+1}←${LETTERS[q.map[i]]||'?'}`).join('، ');
+   else a=nl(q.answer)||'—';
+   bl.push(fin(H(`<b>${k}.</b><span style="flex:1">${a}</span><span class="pt">${num(q.points)} نمره</span>`,'arow')))});
+  section(bl,1,hd);
+ }
+ pages.forEach((p,i)=>{const e=$('.pn',p);if(e&&L.pnum)e.textContent=fn(`صفحه ${i+1} از ${pages.length}`)});
+ return pages;
+}
+function renderInto(root,zoom){build(root);if(zoom){const w=pageDims()[0]*3.7795;const avail=zoom.clientWidth-34;root.style.zoom=Math.min(1,avail/w)}}
+let pvT;function refreshPreview(){if(!$('#t3').classList.contains('on'))return;clearTimeout(pvT);pvT=setTimeout(async()=>{await loadFont();renderInto($('#pvRoot'),$('#pvBox'))},120)}
+const loadFont=async()=>{try{await document.fonts.load(`14px "${L.font}"`);await document.fonts.load(`bold 14px "${L.font}"`);await document.fonts.ready}catch(e){}};
+function pageCss(){const[w,h]=pageDims();$('#pageCss').textContent=`@media print{@page{size:${w}mm ${h}mm;margin:0}}`}
+
+/* ================= PDF / print / modal ================= */
+async function makePdf(){
+ const btns=[$('#dlBtn'),$('#mDl')];btns.forEach(b=>b.disabled=true);toast('در حال ساخت PDF…');
+ const off=document.createElement('div');off.className='offscreen';document.body.append(off);
+ try{await loadFont();build(off);await new Promise(r=>setTimeout(r,150));
+  const [w,h]=pageDims();const o=w>h?'l':'p';const pdf=new jspdf.jsPDF({orientation:o,unit:'mm',format:[Math.min(w,h),Math.max(w,h)],compress:true});
+  const pgs=$$('.page',off);
+  for(let i=0;i<pgs.length;i++){const c=await html2canvas(pgs[i],{scale:2.2,backgroundColor:'#fff',useCORS:true});if(i)pdf.addPage([Math.min(w,h),Math.max(w,h)],o);pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,w,h)}
+  pdf.save((S.title||'exam')+'.pdf');toast('PDF دانلود شد ✓')}
+ catch(e){console.error(e);toast('خطا در ساخت PDF؛ از «چاپ مستقیم» استفاده کنید',true)}
+ finally{off.remove();btns.forEach(b=>b.disabled=false)}}
+function doPrint(){pageCss();build($('#printRoot'));setTimeout(()=>{window.print()},200)}
+async function openModal(){if(!ITEMS.some(i=>i.type!='section')){toast('ابتدا حداقل یک سوال اضافه کنید',true);return}
+ const sum=qs().reduce((a,q)=>a+(+q.points||0),0);if(Math.abs(sum-S.total)>1e-6)toast(`هشدار: جمع بارم (${sum}) با نمره کل (${S.total}) برابر نیست`,true);
+ $('#modal').classList.add('on');await loadFont();renderInto($('#mRoot'),$('.mbody'));}
+$('#dlBtn').onclick=openModal;$('#mDl').onclick=makePdf;$('#mPr').onclick=doPrint;$('#mX').onclick=()=>$('#modal').classList.remove('on');
+$('#modal').onclick=e=>{if(e.target.id=='modal')$('#modal').classList.remove('on')};
+window.addEventListener('resize',()=>refreshPreview());
+
+/* ================= Init ================= */
+load();applyTheme();updName();syncUI();renderQ();pageCss();icons();
+</script>
+</body>
+</html>
